@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_caricamento_template_processi",
+  "source_file": "CaricamentoTemplateProcessiV4.sas",
+  "source_blob_sha": "8bb141ac3b30d6abbbf9e1801cecc646128c5b5c",
+  "source_commit": "3a0f84771255543c97c05155db39019621236d56",
+  "notes": "Loads the process-template workbook sheets into ORCH tables via the UPDATE macro; the Excel libname and ODBC libname were replaced by small stand-in tables in autoexec.sas, analysis logic unchanged; one commented-out line holding an encoded credential was dropped."
+}

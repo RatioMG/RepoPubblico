@@ -1,0 +1,20 @@
+{
+  "_captured_at": "2026-12-06T16:18:29.324779Z",
+  "_captured_run_id": "r_52935c76a475493d9295fadc416e81df",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: 3 row(s) inserted into Orch.ORCH_CATENE.",
+    "NOTE: 2 row(s) inserted into Orch.ORCH_PROCESSI.",
+    "NOTE: 2 row(s) inserted into Orch.ORCH_PARAMETRI.",
+    "NOTE: 1 row(s) inserted into Orch.ORCH_SCENARI."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

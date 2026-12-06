@@ -1,0 +1,699 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /* stand-ins for the Excel workbook sheets and the ODBC target tables */
+4          libname temp ".";
+NOTE: Library TEMP assigned path=..
+5          libname ORCH ".";
+NOTE: Library ORCH assigned path=..
+6
+7          data temp.contesti; length Contesto $32; Contesto="CTX1"; output; Contesto="CTX2"; output; run;
+NOTE: DATA TEMP.CONTESTI
+
+
+NOTE: The data set TEMP.CONTESTI has 2 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+8          data temp.catene; length Contesto Catena Fase Processo Verifica Consistenza Esclusivo $32;
+9            Contesto="CTX1"; Catena="CAT1"; Fase="F1"; Processo="P1"; Verifica="x"; Consistenza="s"; Esclusivo=""; output;
+10           Contesto="CTX1"; Catena="CAT1"; Fase="F2"; Processo="P2"; Verifica=""; Consistenza="X"; Esclusivo="S"; output;
+11           Contesto="CTX2"; Catena="CAT2"; Fase="F1"; Processo="P1"; Verifica="S"; Consistenza=""; Esclusivo="x"; output; run;
+NOTE: DATA TEMP.CATENE
+
+
+NOTE: The data set TEMP.CATENE has 3 observations and 7 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+12         data temp.processi; length Contesto Processo Nome Shell $64; Peso=1;
+13           Contesto="CTX1"; Processo="P1"; Nome="Carica dati"; Shell="load.sh"; output;
+14           Contesto="CTX1"; Processo="P2"; Nome="Calcola"; Shell="calc.sh"; Peso=2; output; run;
+NOTE: DATA TEMP.PROCESSI
+
+
+NOTE: The data set TEMP.PROCESSI has 2 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+15         data temp.input; length Contesto Catena Fase Processo Input Tipo $64;
+16           Contesto="CTX1"; Catena="CAT1"; Fase="F1"; Processo="P1"; Input="in_a"; Tipo="T"; output; run;
+NOTE: DATA TEMP.INPUT
+
+
+NOTE: The data set TEMP.INPUT has 1 observations and 6 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+17         data temp.output; length Contesto Catena Fase Processo Output Tipo $64;
+18           Contesto="CTX1"; Catena="CAT1"; Fase="F1"; Processo="P1"; Output="out_a"; Tipo="T"; output; run;
+NOTE: DATA TEMP.OUTPUT
+
+
+NOTE: The data set TEMP.OUTPUT has 1 observations and 6 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+19         data temp.parametri; length Contesto Set Run Scenario Chiave label Tipo Dominio Valore Business $64;
+20           Contesto="CTX1"; Set="S1"; Run="Gest1"; Scenario="Tutti"; Chiave="K1"; label="Param 1"; Tipo="N"; Dominio="0,2"; Valore="1"; Business="P"; output;
+21           Contesto="CTX1"; Set="S1"; Run="Gest1"; Scenario="Base"; Chiave="K2"; label="Param 2"; Tipo="N"; Dominio="1,3"; Valore="2"; Business="U"; output; run;
+NOTE: DATA TEMP.PARAMETRI
+
+
+NOTE: The data set TEMP.PARAMETRI has 2 observations and 10 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+22         data temp.profili; length Contesto Profilo Ruolo $64;
+23           Contesto="CTX1"; Profilo="Admin"; Ruolo="R1"; output; run;
+NOTE: DATA TEMP.PROFILI
+
+
+NOTE: The data set TEMP.PROFILI has 1 observations and 3 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+24         data temp.scenari; length Contesto Scenario $64;
+25           Contesto="CTX1"; Scenario="Base"; output; run;
+NOTE: DATA TEMP.SCENARI
+
+
+NOTE: The data set TEMP.SCENARI has 1 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+26
+27         /* empty target tables with the same shape the script inserts */
+28         data ORCH.ORCH_CONTESTI; length c_Contesto $32; stop; run;
+NOTE: DATA ORCH.ORCH_CONTESTI
+
+NOTE: Variable c_Contesto is uninitialized.
+
+NOTE: The data set ORCH.ORCH_CONTESTI has 0 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+29         data ORCH.ORCH_CATENE; length c_Contesto c_Catena c_Fase c_Processo $32 f_PntVerifica f_PntConsistenza f_Esclusivo $1; stop; run;
+NOTE: DATA ORCH.ORCH_CATENE
+
+NOTE: Variable c_Contesto is uninitialized.
+NOTE: Variable c_Catena is uninitialized.
+NOTE: Variable c_Fase is uninitialized.
+NOTE: Variable c_Processo is uninitialized.
+NOTE: Variable f_PntVerifica is uninitialized.
+NOTE: Variable f_PntConsistenza is uninitialized.
+NOTE: Variable f_Esclusivo is uninitialized.
+
+NOTE: The data set ORCH.ORCH_CATENE has 0 observations and 7 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+30         data ORCH.ORCH_PROCESSI; length c_Contesto c_Processo $32 x_Processo x_Shell $256 n_Peso 8; stop; run;
+NOTE: DATA ORCH.ORCH_PROCESSI
+
+NOTE: Variable c_Contesto is uninitialized.
+NOTE: Variable c_Processo is uninitialized.
+NOTE: Variable x_Processo is uninitialized.
+NOTE: Variable x_Shell is uninitialized.
+NOTE: Variable n_Peso is uninitialized.
+
+NOTE: The data set ORCH.ORCH_PROCESSI has 0 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+31         data ORCH.ORCH_INPUT; length c_Contesto c_Catena c_Fase c_Processo $32 x_Input $256 c_TipoInput $32; stop; run;
+NOTE: DATA ORCH.ORCH_INPUT
+
+NOTE: Variable c_Contesto is uninitialized.
+NOTE: Variable c_Catena is uninitialized.
+NOTE: Variable c_Fase is uninitialized.
+NOTE: Variable c_Processo is uninitialized.
+NOTE: Variable x_Input is uninitialized.
+NOTE: Variable c_TipoInput is uninitialized.
+
+NOTE: The data set ORCH.ORCH_INPUT has 0 observations and 6 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+32         data ORCH.ORCH_OUTPUT; length c_Contesto c_Catena c_Fase c_Processo $32 x_Output $256 c_TipoOutput $32; stop; run;
+NOTE: DATA ORCH.ORCH_OUTPUT
+
+NOTE: Variable c_Contesto is uninitialized.
+NOTE: Variable c_Catena is uninitialized.
+NOTE: Variable c_Fase is uninitialized.
+NOTE: Variable c_Processo is uninitialized.
+NOTE: Variable x_Output is uninitialized.
+NOTE: Variable c_TipoOutput is uninitialized.
+
+NOTE: The data set ORCH.ORCH_OUTPUT has 0 observations and 6 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+33         data ORCH.ORCH_PARAMETRI; length c_Contesto c_SetParametri c_Run c_Scenario c_Chiave $32 x_Chiave $80 c_Type $32 c_Dominio $256 x_Valore $256 f_Business $1; stop; run;
+NOTE: DATA ORCH.ORCH_PARAMETRI
+
+NOTE: Variable c_Contesto is uninitialized.
+NOTE: Variable c_SetParametri is uninitialized.
+NOTE: Variable c_Run is uninitialized.
+NOTE: Variable c_Scenario is uninitialized.
+NOTE: Variable c_Chiave is uninitialized.
+NOTE: Variable x_Chiave is uninitialized.
+NOTE: Variable c_Type is uninitialized.
+NOTE: Variable c_Dominio is uninitialized.
+NOTE: Variable x_Valore is uninitialized.
+NOTE: Variable f_Business is uninitialized.
+
+NOTE: The data set ORCH.ORCH_PARAMETRI has 0 observations and 10 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+34         data ORCH.ORCH_PROFILI; length c_Contesto c_Profilo c_Ruolo $32; stop; run;
+NOTE: DATA ORCH.ORCH_PROFILI
+
+NOTE: Variable c_Contesto is uninitialized.
+NOTE: Variable c_Profilo is uninitialized.
+NOTE: Variable c_Ruolo is uninitialized.
+
+NOTE: The data set ORCH.ORCH_PROFILI has 0 observations and 3 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+35         data ORCH.ORCH_SCENARI; length c_Contesto c_Scenario $32 n_Ordine 8; stop; run;
+NOTE: DATA ORCH.ORCH_SCENARI
+
+NOTE: Variable c_Contesto is uninitialized.
+NOTE: Variable c_Scenario is uninitialized.
+NOTE: Variable n_Ordine is uninitialized.
+
+NOTE: The data set ORCH.ORCH_SCENARI has 0 observations and 3 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+36
+37
+38
+39         * Caricamento Template Processi BPER;
+40         /* libnames temp and ORCH are defined in autoexec.sas (mock workbook sheets and mock target tables) */
+41
+42         /*
+43         * Caricamento Template Processi BPER;
+44         *libname config "/sas/CSTGEST/sascode/default/pgm/cstgest_cantiere2";
+45         */
+46
+47         data contesti; set temp.contesti; run; * Chiave di aggiornamento è il contesto stesso;
+NOTE: DATA WORK.CONTESTI
+
+
+NOTE: There were 2 observations read from the data set TEMP.CONTESTI.
+NOTE: The data set WORK.CONTESTI has 2 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+48         data catene; set temp.catene; run;* Chiave di aggiornamento è contesto catena;
+NOTE: DATA WORK.CATENE
+
+
+NOTE: There were 3 observations read from the data set TEMP.CATENE.
+NOTE: The data set WORK.CATENE has 3 observations and 7 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+49         data processi; set temp.processi; run;* Chiave di aggiornamento è contesto processo;
+NOTE: DATA WORK.PROCESSI
+
+
+NOTE: There were 2 observations read from the data set TEMP.PROCESSI.
+NOTE: The data set WORK.PROCESSI has 2 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+50         data input; set temp.input; run;* Chiave di aggiornamento è contesto catena;
+NOTE: DATA WORK.INPUT
+
+
+NOTE: There were 1 observations read from the data set TEMP.INPUT.
+NOTE: The data set WORK.INPUT has 1 observations and 6 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+51         data output; set temp.output; run;* Chiave di aggiornamento è contesto catena;
+NOTE: DATA WORK.OUTPUT
+
+
+NOTE: There were 1 observations read from the data set TEMP.OUTPUT.
+NOTE: The data set WORK.OUTPUT has 1 observations and 6 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+52         data parametri; set temp.parametri; run;* Chiave di aggiornamento è contesto set;
+NOTE: DATA WORK.PARAMETRI
+
+
+NOTE: There were 2 observations read from the data set TEMP.PARAMETRI.
+NOTE: The data set WORK.PARAMETRI has 2 observations and 10 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+53         data profili; set temp.profili; run;* Chiave di aggiornamento è contesto profilo;
+NOTE: DATA WORK.PROFILI
+
+
+NOTE: There were 1 observations read from the data set TEMP.PROFILI.
+NOTE: The data set WORK.PROFILI has 1 observations and 3 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+54         data scenari; set temp.scenari; run;* Chiave di aggiornamento è contesto scenario;
+NOTE: DATA WORK.SCENARI
+
+
+NOTE: There were 1 observations read from the data set TEMP.SCENARI.
+NOTE: The data set WORK.SCENARI has 1 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+55
+56
+57         data work.ORCH_CONTESTI;
+58            attrib
+59               c_Contesto    length=$32   label="Contesto"
+60            ;
+61            set contesti;
+62            c_Contesto=Contesto;
+63            keep c_: ;
+64         run;
+NOTE: DATA WORK.ORCH_CONTESTI
+
+
+NOTE: There were 2 observations read from the data set WORK.CONTESTI.
+NOTE: The data set WORK.ORCH_CONTESTI has 2 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+65
+66         data work.ORCH_PROFILI;
+67            attrib
+68               c_Contesto    length=$32   label="Contesto"
+69               c_Profilo     length=$32   label="Profilo"
+70               c_Ruolo       length=$32   label="Ruolo"
+71            ;
+72            set profili;
+73            c_Contesto=Contesto;
+74            c_Profilo=Profilo;
+75            c_Ruolo=Ruolo;
+76            keep c_: ;
+77         run;
+NOTE: DATA WORK.ORCH_PROFILI
+
+
+NOTE: There were 1 observations read from the data set WORK.PROFILI.
+NOTE: The data set WORK.ORCH_PROFILI has 1 observations and 3 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+78
+79         data work.ORCH_PROCESSI;
+80            attrib
+81               c_Contesto    length=$32   label="Contesto"
+82               c_Processo    length=$32   label="Processo"
+83               x_Processo    length=$256  label="Nome Processo"
+84               x_Shell       length=$256  label="Script Shell Processo"
+85               n_Peso        length=8     label="Peso processo"
+86            ;
+87            set processi;
+88            c_Contesto=Contesto;
+89            c_Processo=Processo;
+90            x_Processo=Nome;
+91            x_Shell=Shell;
+92            n_Peso=Peso;
+93            keep c_: x_: n_: ;
+94         run;
+NOTE: DATA WORK.ORCH_PROCESSI
+
+
+NOTE: There were 2 observations read from the data set WORK.PROCESSI.
+NOTE: The data set WORK.ORCH_PROCESSI has 2 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+95
+96         data work.ORCH_CATENE;
+97            attrib
+98               c_Contesto        length=$32   label="Contesto"
+99               c_Catena          length=$32   label="Catena"
+100              c_Fase            length=$32   label="Fase"
+101              c_Processo        length=$32   label="Processo"
+102              f_PntVerifica     length=$1    label="Flag S/N Punto di Verifica"
+103              f_PntConsistenza  length=$1    label="Flag S/N Punto di Consistenza"
+104              f_Esclusivo       length=$1    label="Flag S/N Processo Esclusivo"
+105           ;
+106           set Catene;
+107           c_Contesto=Contesto;
+108           c_Catena=Catena;
+109           c_Fase=Fase;
+110           c_Processo=Processo;
+111           f_PntVerifica=upcase(Verifica);
+112           f_PntConsistenza=upcase(Consistenza);
+113           f_Esclusivo=upcase(Esclusivo);
+114           if f_PntVerifica='X' then f_PntVerifica='S'; if f_PntVerifica ne 'S' then f_PntVerifica='N';
+115           if f_PntConsistenza='X' then f_PntConsistenza='S'; if f_PntConsistenza ne 'S' then f_PntConsistenza='N';
+116           if f_Esclusivo='X' then f_Esclusivo='S'; if f_Esclusivo ne 'S' then f_Esclusivo='N';
+117           keep c_: f_: ;
+118        run;
+NOTE: DATA WORK.ORCH_CATENE
+
+
+NOTE: There were 3 observations read from the data set WORK.CATENE.
+NOTE: The data set WORK.ORCH_CATENE has 3 observations and 7 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+119
+120        data work.ORCH_SCENARI;
+121           attrib
+122              c_Contesto    length=$32   label="Contesto"
+123              c_Scenario    length=$32   label="Scenario"
+124              n_Ordine      length=8     label="N. ordine"
+125           ;
+126           set Scenari;
+127           c_Contesto=Contesto;
+128           c_Scenario=Scenario;
+129           n_Ordine=1;
+130           keep c_: n_: ;
+131        run;
+NOTE: DATA WORK.ORCH_SCENARI
+
+
+NOTE: There were 1 observations read from the data set WORK.SCENARI.
+NOTE: The data set WORK.ORCH_SCENARI has 1 observations and 3 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+132
+133        data work.ORCH_INPUT;
+134           attrib
+135              c_Contesto        length=$32   label="Contesto"
+136              c_Catena          length=$32   label="Catena"
+137              c_Fase            length=$32   label="Fase"
+138              c_Processo        length=$32   label="Processo"
+139              x_Input           length=$256  label="Input"
+140              c_TipoInput       length=$32   label="Tipo Input"
+141           ;
+142           set Input;
+143           c_Contesto=Contesto;
+144           c_Catena=Catena;
+145           c_Fase=Fase;
+146           c_Processo=Processo;
+147           x_Input=Input;
+148           c_TipoInput=Tipo;
+149           keep c_: x_: ;
+150        run;
+NOTE: DATA WORK.ORCH_INPUT
+
+
+NOTE: There were 1 observations read from the data set WORK.INPUT.
+NOTE: The data set WORK.ORCH_INPUT has 1 observations and 6 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+151
+152        data work.ORCH_OUTPUT;
+153           attrib
+154              c_Contesto        length=$32   label="Contesto"
+155              c_Catena          length=$32   label="Catena"
+156              c_Fase            length=$32   label="Fase"
+157              c_Processo        length=$32   label="Processo"
+158              x_Output          length=$256  label="Output"
+159              c_TipoOutput      length=$32   label="Tipo Output"
+160           ;
+161           set Output;
+162           c_Contesto=Contesto;
+163           c_Catena=Catena;
+164           c_Fase=Fase;
+165           c_Processo=Processo;
+166           x_Output=Output;
+167           c_TipoOutput=Tipo;
+168           keep c_: x_: ;
+169        run;
+NOTE: DATA WORK.ORCH_OUTPUT
+
+
+NOTE: There were 1 observations read from the data set WORK.OUTPUT.
+NOTE: The data set WORK.ORCH_OUTPUT has 1 observations and 6 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+170
+171        data work.ORCH_PARAMETRI;
+172           attrib
+173              c_Contesto        length=$32   label="Contesto"
+174              c_SetParametri    length=$32   label="Set Parametri"
+175              c_Run             length=$32   label="Run"
+176              c_Scenario        length=$32   label="Scenario"
+177              c_Chiave          length=$32   label="Chiave"
+178              x_Chiave          length=$80   label="Desc. Chiave"
+179              c_Type            length=$32   label="Tipo dati"
+180              c_Dominio         length=$256  label="Dominio"
+181              x_Valore          length=$256  label="Valore"
+182              f_Business        length=$1    label="Flag S/N Utente Business"
+183           ;
+184           set Parametri;
+185           c_Contesto=Contesto;
+186           c_SetParametri=Set;
+187           c_Run=Run;
+188           c_Scenario=Scenario;
+189           c_Chiave=Chiave;
+190           x_Chiave=label;
+191           c_Type=Tipo;
+192           c_Dominio=Dominio;
+193           x_Valore=Valore;
+194           if c_Scenario="Tutti" then c_Scenario=" Tutti";
+195           if c_Dominio="0,2" then c_Dominio="0,1,2";
+196           if c_Dominio="1,3" then c_Dominio="1,2,3";
+197           if Business="P" then f_Business="S"; else f_Business="N";
+198           keep c_: x_: f_: ;
+199           *c_Run="Gest1";
+200           *c_Run="Gest2";
+201        run;
+NOTE: DATA WORK.ORCH_PARAMETRI
+
+
+NOTE: There were 2 observations read from the data set WORK.PARAMETRI.
+NOTE: The data set WORK.ORCH_PARAMETRI has 2 observations and 10 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+202
+203
+204
+205
+206        * inserimento con Controlli;
+207
+208
+209        %MACRO UPDATE( DSIN=work.ORCH_PARAMETRI, TBOUT=Orch.ORCH_PARAMETRI, WHR=%STR(and a.c_SetParametri=b.c_SetParametri) );
+210
+211           * Controllo chiavi missing;
+212           data ds1;
+213              set &DSIN;
+214              array _c c_: ;
+215              tieni=0;
+216              do over _c; if _c ne ' ' then tieni=1; end;
+217              if tieni=0 then delete;
+218              drop tieni;
+219           run;
+220
+221           * Controllo esistenza chiave contesto;
+222           proc sql noprint;
+223              create table ds2 as select *
+224              from ds1
+225              where c_Contesto in (select c_contesto from work.ORCH_CONTESTI)
+226              %IF %INDEX(&WHR, Catena) %THEN %DO;
+227              and c_Catena in (select c_Catena from work.ORCH_CATENE)
+228              %END;
+229              ;
+230           quit;
+231
+232           * Eliminazione record da inserire nel DB;
+233           proc sql;
+234              delete from &TBOUT a
+235              where exists(select 1 from ds2 b where a.c_Contesto=b.c_Contesto &WHR);
+236           quit;
+237
+238           * Inserimento record nel DB;
+239           proc sql;
+240              insert into &TBOUT
+241              select * from  ds2;
+242           quit;
+243
+244        %MEND UPDATE;
+245
+246
+247        %UPDATE( DSIN=work.ORCH_CONTESTI , TBOUT=Orch.ORCH_CONTESTI , WHR= );
+NOTE: DATA WORK.DS1
+
+
+NOTE: There were 2 observations read from the data set WORK.ORCH_CONTESTI.
+NOTE: The data set WORK.DS1 has 2 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SQL 
+
+NOTE: Table WORK.DS2 created, with 2 rows and 1 columns.
+NOTE: PROC SQL statement used.
+NOTE: PROC SQL 
+
+NOTE: 0 row(s) deleted from Orch.ORCH_CONTESTI.
+NOTE: PROC SQL statement used.
+NOTE: PROC SQL 
+
+NOTE: 2 row(s) inserted into Orch.ORCH_CONTESTI.
+NOTE: PROC SQL statement used.
+248        %UPDATE( DSIN=work.ORCH_CATENE   , TBOUT=Orch.ORCH_CATENE   , WHR=%STR(and a.c_Catena=b.c_Catena) );
+NOTE: DATA WORK.DS1
+
+
+NOTE: There were 3 observations read from the data set WORK.ORCH_CATENE.
+NOTE: The data set WORK.DS1 has 3 observations and 7 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SQL 
+
+NOTE: Table WORK.DS2 created, with 3 rows and 7 columns.
+NOTE: PROC SQL statement used.
+NOTE: PROC SQL 
+
+NOTE: 0 row(s) deleted from Orch.ORCH_CATENE.
+NOTE: PROC SQL statement used.
+NOTE: PROC SQL 
+
+NOTE: 3 row(s) inserted into Orch.ORCH_CATENE.
+NOTE: PROC SQL statement used.
+249        %UPDATE( DSIN=work.ORCH_PROCESSI , TBOUT=Orch.ORCH_PROCESSI , WHR=%STR(and a.c_Processo=b.c_Processo) );
+NOTE: DATA WORK.DS1
+
+
+NOTE: There were 2 observations read from the data set WORK.ORCH_PROCESSI.
+NOTE: The data set WORK.DS1 has 2 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SQL 
+
+NOTE: Table WORK.DS2 created, with 2 rows and 5 columns.
+NOTE: PROC SQL statement used.
+NOTE: PROC SQL 
+
+NOTE: 0 row(s) deleted from Orch.ORCH_PROCESSI.
+NOTE: PROC SQL statement used.
+NOTE: PROC SQL 
+
+NOTE: 2 row(s) inserted into Orch.ORCH_PROCESSI.
+NOTE: PROC SQL statement used.
+250        %UPDATE( DSIN=work.ORCH_INPUT    , TBOUT=Orch.ORCH_INPUT    , WHR=%STR(and a.c_Catena=b.c_Catena and a.c_processo=b.c_processo and a.x_input=b.x_input) );
+NOTE: DATA WORK.DS1
+
+
+NOTE: There were 1 observations read from the data set WORK.ORCH_INPUT.
+NOTE: The data set WORK.DS1 has 1 observations and 6 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SQL 
+
+NOTE: Table WORK.DS2 created, with 1 rows and 6 columns.
+NOTE: PROC SQL statement used.
+NOTE: PROC SQL 
+
+NOTE: 0 row(s) deleted from Orch.ORCH_INPUT.
+NOTE: PROC SQL statement used.
+NOTE: PROC SQL 
+
+NOTE: 1 row(s) inserted into Orch.ORCH_INPUT.
+NOTE: PROC SQL statement used.
+251        %UPDATE( DSIN=work.ORCH_OUTPUT   , TBOUT=Orch.ORCH_OUTPUT   , WHR=%STR(and a.c_Catena=b.c_Catena and a.c_processo=b.c_processo and a.x_output=b.x_output) );
+NOTE: DATA WORK.DS1
+
+
+NOTE: There were 1 observations read from the data set WORK.ORCH_OUTPUT.
+NOTE: The data set WORK.DS1 has 1 observations and 6 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SQL 
+
+NOTE: Table WORK.DS2 created, with 1 rows and 6 columns.
+NOTE: PROC SQL statement used.
+NOTE: PROC SQL 
+
+NOTE: 0 row(s) deleted from Orch.ORCH_OUTPUT.
+NOTE: PROC SQL statement used.
+NOTE: PROC SQL 
+
+NOTE: 1 row(s) inserted into Orch.ORCH_OUTPUT.
+NOTE: PROC SQL statement used.
+252        %UPDATE( DSIN=work.ORCH_PARAMETRI, TBOUT=Orch.ORCH_PARAMETRI, WHR=%STR(and a.c_SetParametri=b.c_SetParametri and a.c_Run=b.c_Run and a.c_Scenario=b.c_Scenario and a.c_Chiave=b.c_Chiave) );
+NOTE: DATA WORK.DS1
+
+
+NOTE: There were 2 observations read from the data set WORK.ORCH_PARAMETRI.
+NOTE: The data set WORK.DS1 has 2 observations and 10 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SQL 
+
+NOTE: Table WORK.DS2 created, with 2 rows and 10 columns.
+NOTE: PROC SQL statement used.
+NOTE: PROC SQL 
+
+NOTE: 0 row(s) deleted from Orch.ORCH_PARAMETRI.
+NOTE: PROC SQL statement used.
+NOTE: PROC SQL 
+
+NOTE: 2 row(s) inserted into Orch.ORCH_PARAMETRI.
+NOTE: PROC SQL statement used.
+253        %UPDATE( DSIN=work.ORCH_PROFILI  , TBOUT=Orch.ORCH_PROFILI  , WHR=%STR(and a.c_Profilo=b.c_Profilo) );
+NOTE: DATA WORK.DS1
+
+
+NOTE: There were 1 observations read from the data set WORK.ORCH_PROFILI.
+NOTE: The data set WORK.DS1 has 1 observations and 3 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SQL 
+
+NOTE: Table WORK.DS2 created, with 1 rows and 3 columns.
+NOTE: PROC SQL statement used.
+NOTE: PROC SQL 
+
+NOTE: 0 row(s) deleted from Orch.ORCH_PROFILI.
+NOTE: PROC SQL statement used.
+NOTE: PROC SQL 
+
+NOTE: 1 row(s) inserted into Orch.ORCH_PROFILI.
+NOTE: PROC SQL statement used.
+254        %UPDATE( DSIN=work.ORCH_SCENARI  , TBOUT=Orch.ORCH_SCENARI  , WHR=%STR(and a.c_Scenario=b.c_Scenario) );
+NOTE: DATA WORK.DS1
+
+
+NOTE: There were 1 observations read from the data set WORK.ORCH_SCENARI.
+NOTE: The data set WORK.DS1 has 1 observations and 3 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SQL 
+
+NOTE: Table WORK.DS2 created, with 1 rows and 3 columns.
+NOTE: PROC SQL statement used.
+NOTE: PROC SQL 
+
+NOTE: 0 row(s) deleted from Orch.ORCH_SCENARI.
+NOTE: PROC SQL statement used.
+NOTE: PROC SQL 
+
+NOTE: 1 row(s) inserted into Orch.ORCH_SCENARI.
+NOTE: PROC SQL statement used.
+255
